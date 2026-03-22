@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matteträning - Subtraktion</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FFF8F0;
+  --card: #FFFFFF;
+  --primary: #FF6B6B;
+  --primary-light: #FFE0E0;
+  --secondary: #4ECDC4;
+  --secondary-light: #D4F5F2;
+  --accent: #FFE66D;
+  --accent-dark: #F0D000;
+  --text: #2D3436;
+  --text-light: #636E72;
+  --correct: #00B894;
+  --correct-light: #D4F5E9;
+  --wrong: #FF6B6B;
+  --wrong-light: #FFE0E0;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Decorative background */
+body::before {
+  content: '';
+  position: fixed;
+  top: -100px;
+  right: -100px;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(78,205,196,0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -80px;
+  left: -80px;
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(circle, rgba(255,107,107,0.12) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: 0;
+}
+
+.app {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  position: relative;
+  z-index: 1;
+}
+
+h1 {
+  font-family: 'Baloo 2', cursive;
+  font-size: 2rem;
+  text-align: center;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--text-light);
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+/* ---- Set Tabs (1b / 2b) ---- */
+.set-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  background: var(--card);
+  padding: 6px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.set-tab {
+  flex: 1;
+  padding: 12px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  background: transparent;
+  color: var(--text-light);
+}
+
+.set-tab.active {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(255,107,107,0.35);
+}
+
+.set-tab:not(.active):hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+/* ---- Step Tabs ---- */
+.step-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.step-tab {
+  flex: 1;
+  padding: 10px 6px;
+  border: 2px solid #E8E8E8;
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  background: var(--card);
+  color: var(--text-light);
+  text-align: center;
+  line-height: 1.3;
+}
+
+.step-tab .step-icon {
+  font-size: 1.3rem;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.step-tab.active {
+  border-color: var(--secondary);
+  background: var(--secondary-light);
+  color: var(--secondary);
+}
+
+.step-tab:not(.active):hover {
+  border-color: #CCC;
+}
+
+/* ---- Learn Mode ---- */
+.learn-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.learn-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  animation: fadeInUp 0.3s ease both;
+}
+
+.learn-card:nth-child(2) { animation-delay: 0.03s; }
+.learn-card:nth-child(3) { animation-delay: 0.06s; }
+.learn-card:nth-child(4) { animation-delay: 0.09s; }
+.learn-card:nth-child(5) { animation-delay: 0.12s; }
+.learn-card:nth-child(6) { animation-delay: 0.15s; }
+.learn-card:nth-child(7) { animation-delay: 0.18s; }
+.learn-card:nth-child(8) { animation-delay: 0.21s; }
+.learn-card:nth-child(9) { animation-delay: 0.24s; }
+.learn-card:nth-child(10) { animation-delay: 0.27s; }
+.learn-card:nth-child(11) { animation-delay: 0.30s; }
+.learn-card:nth-child(12) { animation-delay: 0.33s; }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.learn-expression {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.6rem;
+  min-width: 100px;
+  color: var(--text);
+}
+
+.learn-dots {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--secondary);
+  transition: all 0.3s ease;
+}
+
+.dot.removed {
+  background: #E0E0E0;
+  opacity: 0.45;
+  text-decoration: line-through;
+  position: relative;
+}
+
+.dot.removed::after {
+  content: '✕';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 11px;
+  color: #999;
+  font-weight: bold;
+}
+
+.learn-answer {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.6rem;
+  color: var(--secondary);
+  background: var(--secondary-light);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---- Quiz Mode (multiple choice) ---- */
+.quiz-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.quiz-progress {
+  width: 100%;
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.quiz-progress-dot {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #E8E8E8;
+  transition: background 0.3s ease;
+}
+
+.quiz-progress-dot.done { background: var(--correct); }
+.quiz-progress-dot.wrong { background: var(--wrong); }
+.quiz-progress-dot.current { background: var(--accent-dark); }
+
+.quiz-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  width: 100%;
+  animation: fadeInUp 0.3s ease;
+}
+
+.quiz-expression {
+  font-family: 'Baloo 2', cursive;
+  font-size: 3rem;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.quiz-dots-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.quiz-dots-row .dot {
+  width: 20px;
+  height: 20px;
+}
+
+.quiz-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.quiz-choice {
+  padding: 16px 8px;
+  border: 3px solid #E8E8E8;
+  border-radius: var(--radius-sm);
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: var(--card);
+  color: var(--text);
+}
+
+.quiz-choice:hover:not(.disabled) {
+  border-color: var(--secondary);
+  background: var(--secondary-light);
+  transform: scale(1.04);
+}
+
+.quiz-choice.correct {
+  border-color: var(--correct);
+  background: var(--correct-light);
+  color: var(--correct);
+  animation: pop 0.3s ease;
+}
+
+.quiz-choice.wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-light);
+  color: var(--wrong);
+  animation: shake 0.4s ease;
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* ---- Write Mode ---- */
+.write-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  width: 100%;
+  animation: fadeInUp 0.3s ease;
+}
+
+.write-expression {
+  font-family: 'Baloo 2', cursive;
+  font-size: 3rem;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+
+.write-input-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.write-equals {
+  font-family: 'Baloo 2', cursive;
+  font-size: 2.4rem;
+  color: var(--text-light);
+}
+
+.write-input {
+  width: 80px;
+  height: 64px;
+  border: 3px solid #E0E0E0;
+  border-radius: var(--radius-sm);
+  font-family: 'Baloo 2', cursive;
+  font-size: 2.2rem;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s ease;
+  color: var(--text);
+  background: #FAFAFA;
+  -moz-appearance: textfield;
+}
+
+.write-input::-webkit-outer-spin-button,
+.write-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.write-input:focus {
+  border-color: var(--secondary);
+  background: white;
+}
+
+.write-input.correct {
+  border-color: var(--correct);
+  background: var(--correct-light);
+  color: var(--correct);
+}
+
+.write-input.wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-light);
+  color: var(--wrong);
+}
+
+.write-btn {
+  padding: 12px 32px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  background: var(--secondary);
+  color: white;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(78,205,196,0.35);
+}
+
+.write-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(78,205,196,0.45);
+}
+
+.write-btn:active {
+  transform: translateY(0);
+}
+
+/* ---- Results ---- */
+.results {
+  text-align: center;
+  animation: fadeInUp 0.4s ease;
+}
+
+.results-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  box-shadow: var(--shadow-lg);
+}
+
+.results-emoji {
+  font-size: 4rem;
+  margin-bottom: 8px;
+}
+
+.results-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.8rem;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.results-score {
+  font-size: 1.1rem;
+  color: var(--text-light);
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.results-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.result-chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.result-chip.ok {
+  background: var(--correct-light);
+  color: var(--correct);
+}
+
+.result-chip.fail {
+  background: var(--wrong-light);
+  color: var(--wrong);
+}
+
+.retry-btn {
+  padding: 14px 36px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+  background: var(--primary);
+  color: white;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(255,107,107,0.35);
+}
+
+.retry-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(255,107,107,0.45);
+}
+
+/* ---- Feedback toast ---- */
+.feedback {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  padding: 12px 28px;
+  border-radius: 40px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  z-index: 100;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.feedback.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+.feedback.correct {
+  background: var(--correct);
+  color: white;
+}
+
+.feedback.wrong {
+  background: var(--wrong);
+  color: white;
+}
+
+/* Responsive */
+@media (max-width: 400px) {
+  .quiz-expression, .write-expression { font-size: 2.4rem; }
+  .learn-expression { font-size: 1.3rem; min-width: 80px; }
+  .dot { width: 18px; height: 18px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <h1>Matteträning ✏️</h1>
+
+  <!-- Set tabs -->
+  <div class="set-tabs">
+    <button class="set-tab active" onclick="switchSet(0)">1b — Grannar</button>
+    <button class="set-tab" onclick="switchSet(1)">2b — Hälften</button>
+  </div>
+
+  <!-- Step tabs -->
+  <div class="step-tabs">
+    <button class="step-tab active" onclick="switchStep(0)">
+      <span class="step-icon">👀</span>Lär dig
+    </button>
+    <button class="step-tab" onclick="switchStep(1)">
+      <span class="step-icon">🎯</span>Välj rätt
+    </button>
+    <button class="step-tab" onclick="switchStep(2)">
+      <span class="step-icon">✍️</span>Skriv svaret
+    </button>
+  </div>
+
+  <!-- Content area -->
+  <div id="content"></div>
+</div>
+
+<!-- Feedback toast -->
+<div id="feedback" class="feedback"></div>
+
+<script>
+// ---- DATA ----
+const sets = [
+  {
+    name: "1b — Talens grannar",
+    problems: [
+      [9,1],[8,2],[7,2],[5,1],[9,8],[7,5],[8,2],[8,7],[6,1],[9,2],[8,6],[8,1]
+    ]
+  },
+  {
+    name: "2b — Hälften och hälften",
+    problems: [
+      [9,4],[6,3],[9,5],[7,4],[7,3],[8,4],[5,2],[7,4],[9,5],[7,3],[9,4],[6,3]
+    ]
+  }
+];
+
+let currentSet = 0;
+let currentStep = 0;
+
+// Quiz / write state
+let quizIndex = 0;
+let quizResults = []; // true/false per problem
+let quizOrder = [];
+let quizAnswered = false;
+let writeIndex = 0;
+let writeResults = [];
+let writeOrder = [];
+
+// ---- NAVIGATION ----
+function switchSet(idx) {
+  currentSet = idx;
+  document.querySelectorAll('.set-tab').forEach((t,i) => t.classList.toggle('active', i === idx));
+  resetStepState();
+  render();
+}
+
+function switchStep(idx) {
+  currentStep = idx;
+  document.querySelectorAll('.step-tab').forEach((t,i) => t.classList.toggle('active', i === idx));
+  resetStepState();
+  render();
+}
+
+function resetStepState() {
+  const problems = sets[currentSet].problems;
+  quizIndex = 0;
+  quizResults = [];
+  quizAnswered = false;
+  quizOrder = shuffle([...Array(problems.length).keys()]);
+  writeIndex = 0;
+  writeResults = [];
+  writeOrder = shuffle([...Array(problems.length).keys()]);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ---- RENDER ----
+function render() {
+  const el = document.getElementById('content');
+  if (currentStep === 0) renderLearn(el);
+  else if (currentStep === 1) renderQuiz(el);
+  else renderWrite(el);
+}
+
+// ---- LEARN ----
+function renderLearn(el) {
+  const problems = sets[currentSet].problems;
+  let html = '<div class="learn-container">';
+  problems.forEach(([a, b]) => {
+    const answer = a - b;
+    let dots = '';
+    for (let i = 0; i < a; i++) {
+      dots += `<div class="dot${i >= answer ? ' removed' : ''}"></div>`;
+    }
+    html += `
+      <div class="learn-card">
+        <div class="learn-expression">${a} − ${b} =</div>
+        <div class="learn-dots">${dots}</div>
+        <div class="learn-answer">${answer}</div>
+      </div>`;
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+// ---- QUIZ (Multiple choice) ----
+function renderQuiz(el) {
+  const problems = sets[currentSet].problems;
+
+  // Show results
+  if (quizIndex >= problems.length) {
+    renderResults(el, quizResults, problems, quizOrder, 'quiz');
+    return;
+  }
+
+  const pi = quizOrder[quizIndex];
+  const [a, b] = problems[pi];
+  const answer = a - b;
+
+  // Generate choices
+  let choices = new Set([answer]);
+  while (choices.size < 3) {
+    let wrong = answer + (Math.random() < 0.5 ? 1 : -1) * (Math.floor(Math.random() * 3) + 1);
+    if (wrong >= 0 && wrong <= 10 && wrong !== answer) choices.add(wrong);
+  }
+  let choicesArr = shuffle([...choices]);
+
+  // Progress dots
+  let progress = '';
+  for (let i = 0; i < problems.length; i++) {
+    let cls = '';
+    if (i < quizIndex) cls = quizResults[i] ? 'done' : 'wrong';
+    else if (i === quizIndex) cls = 'current';
+    progress += `<div class="quiz-progress-dot ${cls}"></div>`;
+  }
+
+  // Visual dots for the problem
+  let dots = '';
+  for (let i = 0; i < a; i++) {
+    dots += `<div class="dot${i >= answer ? ' removed' : ''}"></div>`;
+  }
+
+  let choicesHtml = choicesArr.map(c =>
+    `<button class="quiz-choice" onclick="quizAnswer(${c}, ${answer}, this)">${c}</button>`
+  ).join('');
+
+  el.innerHTML = `
+    <div class="quiz-container">
+      <div class="quiz-progress">${progress}</div>
+      <div class="quiz-card">
+        <div class="quiz-expression">${a} − ${b}</div>
+        <div class="quiz-dots-row">${dots}</div>
+        <div class="quiz-choices">${choicesHtml}</div>
+      </div>
+    </div>`;
+}
+
+function quizAnswer(chosen, correct, btn) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const isCorrect = chosen === correct;
+  quizResults.push(isCorrect);
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  // Highlight correct if wrong
+  if (!isCorrect) {
+    document.querySelectorAll('.quiz-choice').forEach(b => {
+      if (parseInt(b.textContent) === correct) b.classList.add('correct');
+    });
+  }
+
+  document.querySelectorAll('.quiz-choice').forEach(b => b.classList.add('disabled'));
+  showFeedback(isCorrect);
+
+  setTimeout(() => {
+    quizIndex++;
+    quizAnswered = false;
+    renderQuiz(document.getElementById('content'));
+  }, isCorrect ? 800 : 1500);
+}
+
+// ---- WRITE ----
+function renderWrite(el) {
+  const problems = sets[currentSet].problems;
+
+  if (writeIndex >= problems.length) {
+    renderResults(el, writeResults, problems, writeOrder, 'write');
+    return;
+  }
+
+  const pi = writeOrder[writeIndex];
+  const [a, b] = problems[pi];
+
+  // Progress
+  let progress = '';
+  for (let i = 0; i < problems.length; i++) {
+    let cls = '';
+    if (i < writeIndex) cls = writeResults[i] ? 'done' : 'wrong';
+    else if (i === writeIndex) cls = 'current';
+    progress += `<div class="quiz-progress-dot ${cls}"></div>`;
+  }
+
+  el.innerHTML = `
+    <div class="quiz-container">
+      <div class="quiz-progress">${progress}</div>
+      <div class="write-card">
+        <div class="write-expression">${a} − ${b}</div>
+        <div class="write-input-row">
+          <span class="write-equals">=</span>
+          <input type="number" id="writeInput" class="write-input" 
+                 inputmode="numeric" pattern="[0-9]*"
+                 onkeydown="if(event.key==='Enter')checkWrite()" autofocus>
+        </div>
+        <button class="write-btn" onclick="checkWrite()">Kolla ➜</button>
+      </div>
+    </div>`;
+
+  setTimeout(() => {
+    const inp = document.getElementById('writeInput');
+    if (inp) inp.focus();
+  }, 100);
+}
+
+function checkWrite() {
+  const problems = sets[currentSet].problems;
+  const pi = writeOrder[writeIndex];
+  const [a, b] = problems[pi];
+  const answer = a - b;
+  const inp = document.getElementById('writeInput');
+  if (!inp) return;
+  const val = parseInt(inp.value);
+  if (isNaN(val)) return;
+
+  const isCorrect = val === answer;
+  writeResults.push(isCorrect);
+  inp.classList.add(isCorrect ? 'correct' : 'wrong');
+  inp.disabled = true;
+  showFeedback(isCorrect);
+
+  if (!isCorrect) {
+    // Show correct answer briefly
+    setTimeout(() => {
+      inp.value = answer;
+      inp.classList.remove('wrong');
+      inp.classList.add('correct');
+    }, 600);
+  }
+
+  setTimeout(() => {
+    writeIndex++;
+    renderWrite(document.getElementById('content'));
+  }, isCorrect ? 800 : 1800);
+}
+
+// ---- RESULTS ----
+function renderResults(el, results, problems, order, mode) {
+  const correct = results.filter(r => r).length;
+  const total = results.length;
+  const pct = Math.round((correct / total) * 100);
+
+  let emoji, title;
+  if (pct === 100) { emoji = '🌟'; title = 'Perfekt!'; }
+  else if (pct >= 80) { emoji = '🎉'; title = 'Superbra!'; }
+  else if (pct >= 50) { emoji = '💪'; title = 'Bra jobbat!'; }
+  else { emoji = '🤗'; title = 'Övning ger färdighet!'; }
+
+  let chips = '';
+  results.forEach((r, i) => {
+    const [a, b] = problems[order[i]];
+    chips += `<span class="result-chip ${r ? 'ok' : 'fail'}">${a}−${b}=${a - b}</span>`;
+  });
+
+  el.innerHTML = `
+    <div class="results">
+      <div class="results-card">
+        <div class="results-emoji">${emoji}</div>
+        <div class="results-title">${title}</div>
+        <div class="results-score">${correct} av ${total} rätt (${pct}%)</div>
+        <div class="results-details">${chips}</div>
+        <button class="retry-btn" onclick="retryMode('${mode}')">Försök igen 🔄</button>
+      </div>
+    </div>`;
+}
+
+function retryMode(mode) {
+  resetStepState();
+  render();
+}
+
+// ---- FEEDBACK TOAST ----
+function showFeedback(isCorrect) {
+  const el = document.getElementById('feedback');
+  const msgs = isCorrect
+    ? ['Rätt! ⭐', 'Snyggt! 🎯', 'Toppen! 🌟', 'Bra! ✨', 'Yes! 💪']
+    : ['Inte riktigt 😊', 'Nästan! 💪', 'Försök igen! 🤗'];
+  el.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+  el.className = `feedback ${isCorrect ? 'correct' : 'wrong'} show`;
+  setTimeout(() => el.classList.remove('show'), 1200);
+}
+
+// ---- INIT ----
+resetStepState();
+render();
+</script>
+</body>
+</html>
